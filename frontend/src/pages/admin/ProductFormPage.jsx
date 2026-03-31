@@ -26,15 +26,13 @@ const ProductFormPage = () => {
   const [price, setPrice] = useState(0);
   const [countInStock, setCountInStock] = useState(0);
 
-  const getProductQueryResult = useGetProductDetailsQuery(productId);
-
   const {
     data: product,
     isLoading,
     error
-  } = isUpdateMode
-    ? getProductQueryResult
-    : { data: null, isLoading: false, error: null };
+  } = useGetProductDetailsQuery(productId, {
+    skip: !productId,
+  });
 
   const [createProduct, { isLoading: isCreateProductLoading }] =
     useCreateProductMutation();
@@ -57,9 +55,10 @@ const ProductFormPage = () => {
     }
   }, [isUpdateMode, product]);
 
-  const uploadFileHandler = async e => {
+  const uploadFileHandler = async (e) => {
     const formData = new FormData();
     formData.append('image', e.target.files[0]);
+
     try {
       const res = await uploadProductImage(formData).unwrap();
       setImage(res.imageUrl);
@@ -69,8 +68,9 @@ const ProductFormPage = () => {
     }
   };
 
-  const submitHandler = async e => {
+  const submitHandler = async (e) => {
     e.preventDefault();
+
     try {
       const productData = {
         name,
@@ -79,19 +79,21 @@ const ProductFormPage = () => {
         brand,
         category,
         price,
-        countInStock
+        countInStock,
       };
-      if (isUpdateMode) {
-        const { data } = await updateProduct({
-          productId,
-          ...productData
-        });
-        toast.success(data.message);
-      } else {
-        const { data } = await createProduct(productData);
 
-        toast.success(data.message);
+      if (isUpdateMode) {
+        const res = await updateProduct({
+          productId,
+          ...productData,
+        }).unwrap();
+
+        toast.success(res.message);
+      } else {
+        const res = await createProduct(productData).unwrap();
+        toast.success(res.message);
       }
+
       navigate('/admin/product-list');
     } catch (error) {
       toast.error(error?.data?.message || error.error);
@@ -100,13 +102,16 @@ const ProductFormPage = () => {
 
   return (
     <>
-    <Meta title={'Product Form'} />
+      <Meta title={'Product Form'} />
+
       <Link to='/admin/product-list' className='btn btn-light my-3'>
         Go Back
       </Link>
+
       {(isUpdateProductLoading ||
         isCreateProductLoading ||
         isUploadImageLoading) && <Loader />}
+
       {isLoading ? (
         <Loader />
       ) : error ? (
@@ -117,75 +122,75 @@ const ProductFormPage = () => {
         <FormContainer>
           <Meta title={'Product Form'} />
           <h1>{isUpdateMode ? 'Update Product' : 'Create Product'}</h1>
+
           <Form onSubmit={submitHandler}>
-            <Form.Group controlId='name'>
+            <Form.Group controlId='name' className='mb-3'>
               <Form.Label>Name</Form.Label>
               <Form.Control
-                type='name'
+                type='text'
                 placeholder='Enter name'
                 value={name}
-                onChange={e => setName(e.target.value)}
-              ></Form.Control>
+                onChange={(e) => setName(e.target.value)}
+              />
             </Form.Group>
 
-            <Form.Group controlId='price'>
+            <Form.Group controlId='price' className='mb-3'>
               <Form.Label>Price</Form.Label>
               <Form.Control
                 type='number'
                 placeholder='Enter price'
                 value={price}
-                onChange={e => setPrice(e.target.value)}
-              ></Form.Control>
+                onChange={(e) => setPrice(e.target.value)}
+              />
             </Form.Group>
 
-            <Form.Group controlId='image'>
+            <Form.Group controlId='image' className='mb-3'>
               <Form.Label>Image</Form.Label>
               <Form.Control
                 type='file'
                 onChange={uploadFileHandler}
-              ></Form.Control>
+              />
             </Form.Group>
 
-            <Form.Group controlId='brand'>
+            <Form.Group controlId='brand' className='mb-3'>
               <Form.Label>Brand</Form.Label>
               <Form.Control
                 type='text'
                 placeholder='Enter brand'
                 value={brand}
-                onChange={e => setBrand(e.target.value)}
-              ></Form.Control>
+                onChange={(e) => setBrand(e.target.value)}
+              />
             </Form.Group>
 
-            <Form.Group controlId='countInStock'>
+            <Form.Group controlId='countInStock' className='mb-3'>
               <Form.Label>Count In Stock</Form.Label>
               <Form.Control
                 type='number'
                 placeholder='Enter countInStock'
                 value={countInStock}
-                onChange={e => setCountInStock(e.target.value)}
-              ></Form.Control>
+                onChange={(e) => setCountInStock(e.target.value)}
+              />
             </Form.Group>
 
-            <Form.Group controlId='category'>
+            <Form.Group controlId='category' className='mb-3'>
               <Form.Label>Category</Form.Label>
               <Form.Control
                 type='text'
                 placeholder='Enter category'
                 value={category}
-                onChange={e => setCategory(e.target.value)}
-              ></Form.Control>
+                onChange={(e) => setCategory(e.target.value)}
+              />
             </Form.Group>
 
-            <Form.Group controlId='description'>
+            <Form.Group controlId='description' className='mb-3'>
               <Form.Label>Description</Form.Label>
               <Form.Control
                 as='textarea'
                 rows={3}
-                type='text'
                 placeholder='Enter description'
                 value={description}
-                onChange={e => setDescription(e.target.value)}
-              ></Form.Control>
+                onChange={(e) => setDescription(e.target.value)}
+              />
             </Form.Group>
 
             <Button
