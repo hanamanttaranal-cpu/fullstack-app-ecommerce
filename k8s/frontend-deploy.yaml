@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend-deployment
-  namespace: chat-appp        # ← fixed typo: "namaspace" → "namespace"
+  namespace: chat-appp
 spec:
   replicas: 1
   selector:
@@ -10,11 +10,9 @@ spec:
       app: frontend
   template:
     metadata:
-      name: frontend-pod
-      namespace: chat-app
       labels:
         app: frontend
-    spec:                     # ← fixed: moved under template (was misaligned)
+    spec:
       containers:
         - name: chatapp-frontend
           image: sureshb2/frontend-data:v1
